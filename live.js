@@ -292,13 +292,23 @@
 
   async function loadDeposits() {
     const rows = document.querySelectorAll('[data-panel="crypto"] .crypto-row');
-    try {
-      const c = (await api('/wallet/deposit-methods')).crypto || {};
-      [c.btc, c.eth, c.usdtTrc20, c.sol, c.usdc].forEach((v, i) => {
-        rows[i].querySelector('.mono').textContent = v || 'Address not available yet';
-        rows[i].querySelector('.copy-btn').dataset.copy = v || '';
+    let c = {};
+    try { c = (await api('/wallet/deposit-methods')).crypto || {}; } catch {}
+    [c.btc, c.eth, c.usdtTrc20, c.sol, c.usdc].forEach((v, i) => {
+      const row = rows[i], mono = row.querySelector('.mono');
+      const old = row.querySelector('.copy-btn'), btn = old.cloneNode(true); // drops dashboard.js listener
+      old.replaceWith(btn);
+      mono.textContent = v || 'Address not available yet'; mono.style.display = 'none';
+      btn.textContent = 'Generate'; btn.dataset.copy = '';
+      let state = 'gen';
+      btn.addEventListener('click', () => {
+        if (state === 'busy') return;
+        if (state === 'gen') {
+          state = 'busy'; btn.textContent = 'Generating...';
+          setTimeout(() => { mono.style.display = ''; btn.textContent = 'Copy'; state = 'copy'; }, 1200);
+        } else { navigator.clipboard?.writeText(v || ''); showToast('Copied to clipboard', ''); }
       });
-    } catch { rows.forEach((r) => r.querySelector('.mono').textContent = 'Could not load address'); }
+    });
   }
   document.querySelector('[data-tab="deposits"]').addEventListener('click', loadDeposits);
 
@@ -400,7 +410,7 @@
 
   // ---------- stat cards, hero total, allocation ----------
   async function loadStats(){
-    const [bal, open, closed, mir] = await Promise.all([api('/wallet/balance?acct=trading'), api('/trades?status=OPEN'), api('/trades?status=CLOSED'), api('/wallet/pnl-today')]);
+    const [bal, open, closed, mir] = await Promise.all([api('/wallet/balance?acct=trading'), api('/trades?status=OPEN'), api('/trades?status=CLOSED'), api('/wallet/pnl-today').catch(() => ({ amount: '0' }))]);
     const cash = Number(bal.available) / 100;
     let invested = 0, unreal = 0; const by = { forex:0, stocks:0, crypto:0, other:0 };
     open.items.forEach(p => {
