@@ -171,6 +171,13 @@
             <span class="balance-eyebrow">Total account balance</span>
             <div class="balance-num">
               <span id="totalBalance"><span class="sk">&nbsp;</span></span>
+              <button class="balance-visibility" id="balanceVisibilityToggle" type="button" aria-label="Hide balances" aria-pressed="false">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2 10s2.9-5 8-5 8 5 8 5-2.9 5-8 5-8-5-8-5Z" stroke="currentColor" stroke-width="1.5"/>
+                  <circle cx="10" cy="10" r="2.2" stroke="currentColor" stroke-width="1.5"/>
+                  <path data-eye-slash d="m3 3 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" style="display:none"/>
+                </svg>
+              </button>
               <span class="delta up" id="balanceDelta"><span class="sk">&nbsp;</span></span>
             </div>
             <p class="balance-sub">Your total account equity.</p>

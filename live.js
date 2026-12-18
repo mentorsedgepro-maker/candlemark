@@ -24,8 +24,7 @@
     const b = await api('/wallet/balance?acct=trading');
     const v = Number(b.available) / 100;
     window.__bal = v;
-    for (const id of ['topbarBalanceVal'])
-      { const el = document.getElementById(id); if (el) el.textContent = usd(b.available); }
+    setBalanceText('topbarBalanceVal', usd(b.available));
     const sa = document.getElementById('statAvailable'); if (sa) sa.textContent = usd(b.available);
     document.querySelectorAll('#panel-wallet .wcard .val')[0].textContent = usd(b.available);
   }
@@ -190,6 +189,28 @@
     TIER_LIMIT:'Above your tier withdrawal limit.', TOO_MANY_POSITIONS:'Your tier allows 1 open trade. Close it or upgrade.',
     SELF_COPY:"You can't copy yourself.", VALIDATION:'Please check the details.', NOT_FOUND:'Not found.' };
   const $$id = (id) => document.getElementById(id);
+  let balancesHidden = false;
+  const balanceIds = ['totalBalance', 'topbarBalanceVal'];
+  const balanceValues = new Map();
+  const setBalanceText = (id, value) => {
+    const el = $$id(id);
+    if (!el) return;
+    balanceValues.set(id, value);
+    el.textContent = balancesHidden ? '***' : value;
+  };
+  const balanceVisibilityToggle = $$id('balanceVisibilityToggle');
+  balanceVisibilityToggle?.addEventListener('click', () => {
+    balancesHidden = !balancesHidden;
+    balanceIds.forEach((id) => {
+      const el = $$id(id);
+      if (!el) return;
+      if (!balanceValues.has(id)) balanceValues.set(id, el.textContent);
+      el.textContent = balancesHidden ? '***' : balanceValues.get(id);
+    });
+    balanceVisibilityToggle.setAttribute('aria-pressed', String(balancesHidden));
+    balanceVisibilityToggle.setAttribute('aria-label', balancesHidden ? 'Show balances' : 'Hide balances');
+    balanceVisibilityToggle.querySelector('[data-eye-slash]').style.display = balancesHidden ? '' : 'none';
+  });
 
   // ---------- mentors / copytrading ----------
   let mentors = [], picked = null;
@@ -424,7 +445,7 @@
     const pnl = unreal + realized + Number(mir.amount) / 100, equity = cash + invested + unreal;
     const fmt = (n) => (n < 0 ? '-' : '+') + usd(Math.round(Math.abs(n) * 100));
 
-    $$id('totalBalance').textContent = usd(Math.round(equity * 100));
+    setBalanceText('totalBalance', usd(Math.round(equity * 100)));
     $$id('statInvested').textContent = usd(Math.round(invested * 100));
     const sp = $$id('statPnl'); sp.textContent = fmt(pnl); sp.className = 'val pnl ' + (pnl >= 0 ? 'up' : 'down');
     const pct = equity > 0 ? (pnl / equity) * 100 : 0;
