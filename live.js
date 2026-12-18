@@ -25,7 +25,7 @@
     const v = Number(b.available) / 100;
     window.__bal = v;
     setBalanceText('topbarBalanceVal', usd(b.available));
-    const sa = document.getElementById('statAvailable'); if (sa) sa.textContent = usd(b.available);
+    setBalanceText('statAvailable', usd(b.available));
     document.querySelectorAll('#panel-wallet .wcard .val')[0].textContent = usd(b.available);
   }
 
@@ -190,7 +190,7 @@
     SELF_COPY:"You can't copy yourself.", VALIDATION:'Please check the details.', NOT_FOUND:'Not found.' };
   const $$id = (id) => document.getElementById(id);
   let balancesHidden = false;
-  const balanceIds = ['totalBalance', 'topbarBalanceVal'];
+  const balanceIds = ['totalBalance', 'topbarBalanceVal', 'statAvailable'];
   const balanceValues = new Map();
   const setBalanceText = (id, value) => {
     const el = $$id(id);
